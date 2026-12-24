@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Un regalo para ti</title>
-<meta name="claude:search" content="Regalo navideño animado para la pareja. Se toca una caja de regalo, de ella crece un árbol con luces, y cada esfera guarda un mensaje; al final se abre una carta. Noche color vino con nieve, corazones y música de cajita. Tarjeta de Navidad interactiva.">
+<meta name="claude:search" content="Regalo navideño animado para alguien especial. Se toca una caja de regalo, de ella crece un árbol con luces, y cada esfera guarda un mensaje; al final se abre una carta. Noche color vino con nieve, corazones y música de cajita. Tarjeta de Navidad interactiva.">
 <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#4a0a1c;--ink:#fff3ea;--red:#e0243f;--gold:#ffd27a}
@@ -13,11 +13,13 @@ html,body{height:100%}
 body{margin:0;background:linear-gradient(#2c0514,#7a1730 75%);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .hills{position:fixed;left:0;bottom:0;width:100%;height:34%}
-main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;padding:20px 16px 18px}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding:20px 16px 18px}
 h1{font:400 clamp(32px,6.5vw,52px)/1.05 'Berkshire Swash',Georgia,serif;margin:0;text-align:center;padding-inline:44px;text-wrap:balance}
 #stage{flex:1;min-height:0;width:100%;overflow:visible}
-#foot{min-height:108px;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#3a0817}
-#msg{margin:0;font-weight:700;font-size:18px;text-wrap:balance}
+#foot{min-height:212px;width:100%;max-width:600px;position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#3a0817}
+#msg{margin:0;padding:12px 20px 14px;border-radius:18px;background:#fffaf5;box-shadow:0 8px 26px #3a081740;font-weight:700;font-size:16px;line-height:1.4;text-wrap:pretty}
+#msg b{display:block;font:400 25px/1.15 'Berkshire Swash',Georgia,serif;color:#b3142d;margin-bottom:5px}
+@media(max-height:760px) and (min-width:700px){#foot{min-height:172px}}
 #msg.in{animation:pop .5s}
 button{font:700 17px Nunito,system-ui,sans-serif;min-height:46px;padding:0 24px;border:0;border-radius:99px;background:var(--red);color:#fff;cursor:pointer}
 button:hover{background:#c5172f}
@@ -97,22 +99,20 @@ dialog h2{font:400 34px/1.1 'Berkshire Swash',Georgia,serif;color:#b3142d;margin
 <script>
 // ====== CAMBIA AQUÍ LOS TEXTOS ======
 const REGALO = {
-  nombre: 'mi amor',          // su nombre o apodo
-  firma: 'Con todo mi amor',  // tu nombre, si quieres
+  nombre: 'Clau',         // su nombre o apodo
+  firma: 'Con mucho cariño', // tu nombre, si quieres
   esferas: [
-    'Tu risa es mi canción favorita.',
-    'Contigo, cualquier lugar se siente como casa.',
-    'Gracias por abrazarme incluso en los días difíciles.',
-    'Mi deseo de esta Navidad es seguir a tu lado.',
-    'Vale por un abrazo larguísimo y todos los besos que quieras.'
+    ['Un pequeño agradecimiento', 'Gracias por todas las conversaciones, las risas y los momentos que compartimos durante este año. 💛'],
+    ['Nuestros chismecitos', 'Por todos esos chismecitos, las conversaciones interminables y los temas que empiezan de una manera y terminan en cualquier otra. JAJAJA 😂'],
+    ['Las ocurrencias del año', 'NADOTA, NTA, NOPIS, te conozco mosco... Definitivamente tenemos un diccionario bastante particular. JAJAJA'],
+    ['Un deseo para ti', 'Que nunca te falten motivos para sonreír, nuevos lugares por conocer, postrecitos por probar y muchísimas cosas bonitas por vivir. ✨'],
+    ['Un abrazo desde Perú', 'Aunque esta Navidad nos encuentre en lugares diferentes, quería hacerte llegar un pequeño detalle y un abrazo enorme desde aquí. 💛']
   ],
-  carta: `Si pudiera envolver lo que siento por ti, no habría caja en el mundo donde cupiera.
+  carta: `Clau, quería regalarte algo hecho con cariño, aunque sea a la distancia.
 
-Por eso te hice este pequeño árbol: cada luz es un momento contigo que quiero guardar, y cada copo de nieve, un beso que todavía te debo.
+Gracias por un año lleno de risas, chismecitos y palabras que solo nosotros entendemos. Ojalá esta Navidad te encuentre feliz, con gente que te quiere y con un postrecito cerca.
 
-Gracias por tu cariño, por tu paciencia y por hacer bonitos hasta los días más normales. Mi regalo favorito no está debajo del árbol: eres tú.
-
-Feliz Navidad. Te amo.`
+Te mando un abrazo enorme desde Perú. ¡Feliz Navidad! 💛`
 };
 // ====================================
 {
@@ -145,7 +145,7 @@ const music=()=>{try{ac=new(window.AudioContext||window.webkitAudioContext)();ou
 $('snd').onclick=()=>{on=!on;out.gain.value=on?.5:0;$('snd').classList.toggle('off',!on);$('snd').setAttribute('aria-label',on?'Silenciar música':'Activar música')};
 
 const mid=e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]};
-const say=t=>{const m=$('msg');m.textContent=t;m.classList.remove('in');void m.offsetWidth;m.classList.add('in')};
+const say=(t,h)=>{const m=$('msg');m.textContent=t;if(h){const b=document.createElement('b');b.textContent=h;m.prepend(b)}m.classList.remove('in');void m.offsetWidth;m.classList.add('in')};
 const press=(e,f)=>{e.addEventListener('click',f);e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();f()}})};
 const balls=[...document.querySelectorAll('.o')];
 let opened=false;
@@ -153,14 +153,14 @@ press($('gift'),()=>{if(opened)return;opened=true;document.body.className='open'
  $('gift').removeAttribute('role');$('gift').removeAttribute('tabindex');$('gift').style.cursor='default';
  $('title').textContent=`Feliz Navidad, ${REGALO.nombre}`;say('Mira lo que hay dentro…');
  setTimeout(()=>{balls.forEach(b=>b.setAttribute('tabindex',0));if(!balls.some(b=>b.classList.contains('seen')))say('Toca las esferas: cada una guarda un mensaje')},calm?0:2600)});
-balls.forEach((b,i)=>press(b,()=>{b.classList.add('seen');say(REGALO.esferas[i]);burst(...mid(b),18);if(balls.every(x=>x.classList.contains('seen')))$('read').hidden=false}));
+balls.forEach((b,i)=>press(b,()=>{b.classList.add('seen');say(REGALO.esferas[i][1],REGALO.esferas[i][0]);burst(...mid(b),18);if(balls.every(x=>x.classList.contains('seen')))$('read').hidden=false}));
 
 const full=REGALO.carta+'\n\n'+REGALO.firma;let timer;
 $('lt').textContent=`Para ${REGALO.nombre}`;
 $('read').onclick=()=>{let n=calm?full.length:0;clearInterval(timer);const step=()=>{$('shown').textContent=full.slice(0,n);$('rest').textContent=full.slice(n);if(n++>=full.length)clearInterval(timer)};step();$('letter').showModal();timer=setInterval(step,32)};
 $('txt').onclick=()=>{clearInterval(timer);$('shown').textContent=full;$('rest').textContent=''};
 $('close').onclick=()=>$('letter').close();
-$('letter').addEventListener('close',()=>{clearInterval(timer);say('Te amo. Feliz Navidad');for(let i=0;i<5;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.2+Math.random()*.4),45),i*350)});
+$('letter').addEventListener('close',()=>{clearInterval(timer);say(`Feliz Navidad, ${REGALO.nombre} 💛`);for(let i=0;i<5;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.2+Math.random()*.4),45),i*350)});
 }
 </script>
 </body>
