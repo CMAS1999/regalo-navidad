@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Un regalo para ti</title>
+<meta name="claude:search" content="Regalo navideño animado para la pareja. Se toca una caja de regalo, de ella crece un árbol con luces, y cada esfera guarda un mensaje; al final se abre una carta. Noche color vino con nieve, corazones y música de cajita. Tarjeta de Navidad interactiva.">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#4a0a1c;--ink:#fff3ea;--red:#e0243f;--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#2c0514,#7a1730 75%);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.hills{position:fixed;left:0;bottom:0;width:100%;height:34%}
+main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;padding:20px 16px 18px}
+h1{font:400 clamp(32px,6.5vw,52px)/1.05 'Berkshire Swash',Georgia,serif;margin:0;text-align:center;padding-inline:44px;text-wrap:balance}
+#stage{flex:1;min-height:0;width:100%;overflow:visible}
+#foot{min-height:108px;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#3a0817}
+#msg{margin:0;font-weight:700;font-size:18px;text-wrap:balance}
+#msg.in{animation:pop .5s}
+button{font:700 17px Nunito,system-ui,sans-serif;min-height:46px;padding:0 24px;border:0;border-radius:99px;background:var(--red);color:#fff;cursor:pointer}
+button:hover{background:#c5172f}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#snd{position:absolute;right:12px;top:14px;width:46px;padding:0;background:#ffffff24;display:grid;place-items:center;z-index:4}
+#snd.off path+path{display:none}
+[hidden]{display:none!important}
+#stage *{transform-box:fill-box}
+#gift{cursor:pointer;outline-offset:8px}
+.closed #gift{animation:wig 2.6s infinite;transform-origin:50% 100%}
+#lid{transform-origin:50% 50%}
+.open #lid{animation:fly 1.5s cubic-bezier(.3,.7,.5,1) forwards}
+#tree{transform:scale(0);transform-origin:50% 100%}
+.open #tree{transform:scale(1);transition:transform 2s cubic-bezier(.3,1.35,.5,1) .5s}
+#glow{opacity:0}.open #glow{opacity:1;transition:opacity 2s .4s}
+#star{transform-origin:50% 50%}.open #star{animation:star 3s 2.4s infinite}
+.l{animation:tw 1.8s infinite}
+.o{cursor:pointer;transform-origin:50% 0}
+.open .o{animation:sway 3s infinite ease-in-out}
+.o.seen .ball{fill:var(--gold)}
+.o:hover .ball{stroke:#fff;stroke-width:3}
+dialog{border:0;padding:34px 28px 26px;width:min(520px,calc(100% - 32px));max-height:86%;overflow:auto;background:#fff8f0;color:#3f0a1a;border-radius:6px;box-shadow:0 24px 60px #1a020a99}
+dialog[open]{animation:letter .8s cubic-bezier(.2,1.2,.4,1)}
+dialog::backdrop{background:#2c0514b8}
+dialog h2{font:400 34px/1.1 'Berkshire Swash',Georgia,serif;color:#b3142d;margin:0 0 14px}
+#txt{white-space:pre-line;margin:0 0 20px}
+#rest{visibility:hidden}
+@keyframes wig{0%,60%,100%{transform:none}66%{transform:rotate(-4deg) translateY(-8px)}74%{transform:rotate(4deg) translateY(-12px)}82%{transform:rotate(-3deg)}90%{transform:rotate(2deg)}}
+@keyframes fly{to{transform:translate(150px,-420px) rotate(220deg);opacity:0}}
+@keyframes tw{50%{opacity:.2}}
+@keyframes star{50%{transform:scale(1.18) rotate(8deg)}}
+@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+@keyframes letter{from{transform:translateY(60vh) rotate(-8deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,.open #tree{animation:none!important;transition:none!important}.open #lid{display:none}}
+</style>
+</head>
+<body class="closed">
+<svg class="hills" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#c98a99" d="M0 14Q22 0 48 12T100 6V40H0z"/><path fill="#f3d9da" d="M0 20Q30 8 60 17T100 14V40H0z"/><path fill="#fff6f1" d="M0 25Q40 15 70 22T100 21V40H0z"/>
+</svg>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+<button id="snd" aria-label="Silenciar música" hidden><svg width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q3 3 0 6M19 6q5 6 0 12"/></svg></button>
+<h1 id="title">Tengo un regalo para ti</h1>
+<svg id="stage" viewBox="0 0 400 540" role="group" aria-label="Regalo de Navidad">
+<defs>
+<radialGradient id="g"><stop stop-color="#ffd9a0" stop-opacity=".6"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+<linearGradient id="t"><stop stop-color="#2f8a5b"/><stop offset="1" stop-color="#0f4a35"/></linearGradient>
+<linearGradient id="b"><stop stop-color="#ef3a52"/><stop offset="1" stop-color="#b3142d"/></linearGradient>
+</defs>
+<circle id="glow" cx="200" cy="240" r="250" fill="url(#g)"/>
+<ellipse cx="212" cy="522" rx="125" ry="13" fill="#b98591" opacity=".55"/>
+<g id="tree">
+<rect x="184" y="385" width="32" height="70" fill="#5b2c1c"/>
+<path fill="url(#t)" d="M200 225Q240 330 332 388Q266 412 200 402Q134 412 68 388Q160 330 200 225z"/>
+<path fill="url(#t)" d="M200 140Q232 240 306 290Q252 314 200 304Q148 314 94 290Q168 240 200 140z"/>
+<path fill="url(#t)" d="M200 62Q224 146 276 192Q238 212 200 204Q162 212 124 192Q176 146 200 62z"/>
+<g fill="none" stroke="#fff6f1" stroke-width="5" stroke-linecap="round"><path d="M126 192Q162 210 198 204"/><path d="M97 290Q148 312 196 304"/><path d="M72 388Q134 410 194 402"/></g>
+<g id="lights"></g><g id="orn"></g>
+<path id="star" fill="#ffd27a" stroke="#fff3cf" stroke-width="2" d="M200 26l10 24 26 2-20 17 7 25-23-14-23 14 7-25-20-17 26-2z"/>
+</g>
+<g id="gift" role="button" tabindex="0" aria-label="Abrir el regalo">
+<rect x="110" y="415" width="180" height="108" rx="5" fill="url(#b)"/>
+<rect x="110" y="415" width="180" height="14" fill="#7d0c1e" opacity=".5"/>
+<rect x="184" y="415" width="32" height="108" fill="#ffe3b0"/><rect x="206" y="415" width="10" height="108" fill="#e9b765"/>
+<g id="lid">
+<path fill="#ffe3b0" stroke="#d99f4c" stroke-width="3" d="M200 380C160 320 112 330 128 362C136 380 172 382 200 380C228 382 264 380 272 362C288 330 240 320 200 380z"/>
+<path fill="#d99f4c" d="M190 374C168 348 142 344 146 358C150 370 172 374 190 374zM210 374C232 348 258 344 254 358C250 370 228 374 210 374z"/>
+<rect x="98" y="380" width="204" height="40" rx="5" fill="url(#b)"/><rect x="184" y="380" width="32" height="40" fill="#ffe3b0"/><rect x="186" y="366" width="28" height="22" rx="8" fill="#f3c67c"/>
+</g>
+</g>
+</svg>
+<div id="foot"><p id="msg" aria-live="polite">Toca la caja para abrirla</p><button id="read" hidden>Leer tu carta</button></div>
+</main>
+<dialog id="letter" aria-labelledby="lt"><h2 id="lt"></h2><p id="txt"><span id="shown"></span><span id="rest"></span></p><button id="close">Guardar en mi corazón</button></dialog>
+<script>
+// ====== CAMBIA AQUÍ LOS TEXTOS ======
+const REGALO = {
+  nombre: 'mi amor',          // su nombre o apodo
+  firma: 'Con todo mi amor',  // tu nombre, si quieres
+  esferas: [
+    'Tu risa es mi canción favorita.',
+    'Contigo, cualquier lugar se siente como casa.',
+    'Gracias por abrazarme incluso en los días difíciles.',
+    'Mi deseo de esta Navidad es seguir a tu lado.',
+    'Vale por un abrazo larguísimo y todos los besos que quieras.'
+  ],
+  carta: `Si pudiera envolver lo que siento por ti, no habría caja en el mundo donde cupiera.
+
+Por eso te hice este pequeño árbol: cada luz es un momento contigo que quiero guardar, y cada copo de nieve, un beso que todavía te debo.
+
+Gracias por tu cariño, por tu paciencia y por hacer bonitos hasta los días más normales. Mi regalo favorito no está debajo del árbol: eres tú.
+
+Feliz Navidad. Te amo.`
+};
+// ====================================
+{
+const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cols=['#ff5d73','#ffd27a','#8fe3ff','#ffffff','#ff9ecb'];
+$('lights').innerHTML=[[172,150],[200,165],[230,178],[150,186],[140,250],[172,262],[232,250],[262,280],[204,284],[118,290],[106,374],[140,350],[178,378],[238,348],[250,386],[296,376],[200,336]].map(([x,y],i)=>`<circle class="l" cx="${x}" cy="${y}" r="5" fill="${cols[i%5]}" style="animation-delay:${-i*.37}s"/>`).join('');
+$('orn').innerHTML=[[206,112],[158,212],[250,212],[122,310],[270,310]].map(([x,y],i)=>`<g class="o" role="button" tabindex="-1" aria-label="Esfera ${i+1}" style="animation-delay:${-i*.6}s"><circle cx="${x}" cy="${y+16}" r="25" fill="transparent"/><rect x="${x-4}" y="${y-3}" width="8" height="8" fill="#ffe3b0"/><circle class="ball" cx="${x}" cy="${y+18}" r="16" fill="#e0243f"/><circle cx="${x-5}" cy="${y+12}" r="4" fill="#fff" opacity=".75"/></g>`).join('');
+
+// Nieve y corazones
+const cv=$('fx'),c=cv.getContext('2d');let W,H,hearts=[];
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+const snow=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*3,p:Math.random()*6}));
+const burst=(x,y,n)=>{if(!calm)for(let i=0;i<n;i++){const a=Math.random()*6.28,v=2+Math.random()*8;hearts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,s:5+Math.random()*10,t:1,k:cols[i%5]})}};
+const heart=(x,y,s)=>{c.beginPath();c.moveTo(x,y+s);c.bezierCurveTo(x-s*2,y-s*.3,x-s,y-s*1.4,x,y-s*.4);c.bezierCurveTo(x+s,y-s*1.4,x+s*2,y-s*.3,x,y+s);c.fill()};
+let last=0;
+const frame=now=>{const k=Math.min((now-last)/16.7,3);last=now;c.clearRect(0,0,W,H);c.fillStyle='#fff';c.globalAlpha=.8;
+ for(const f of snow){f.y+=f.r*.0006*k;if(f.y>1.02){f.y=-.02;f.x=Math.random()}c.beginPath();c.arc(f.x*W+Math.sin(now/1500+f.p)*16,f.y*H,f.r,0,7);c.fill()}
+ hearts=hearts.filter(h=>h.t>0);
+ for(const h of hearts){h.x+=h.vx*k;h.y+=h.vy*k;h.vy+=.16*k;h.t-=.011*k;c.globalAlpha=Math.max(h.t,0);c.fillStyle=h.k;heart(h.x,h.y,h.s)}
+ c.globalAlpha=1;if(!calm)requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+
+// Cajita de música: "Noche de paz" (dominio público)
+const A=[[67,1.5],[69,.5],[67,1],[64,3]],B=[[69,2],[69,1],[72,1.5],[71,.5],[69,1],...A];
+const song=[...A,...A,[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],...B,...B,[74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,6]];
+let ac,out,on=true;
+const tone=(m,v,d)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)};
+const music=()=>{try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);$('snd').hidden=false;let i=0;
+ const next=()=>{const[m,b]=song[i++%song.length];if(on&&!document.hidden){tone(m+12,.22,2.2);tone(m+24,.06,1);if(b>=2)tone(m-12,.12,2.6)}setTimeout(next,b*560)};next()}catch(e){}};
+$('snd').onclick=()=>{on=!on;out.gain.value=on?.5:0;$('snd').classList.toggle('off',!on);$('snd').setAttribute('aria-label',on?'Silenciar música':'Activar música')};
+
+const mid=e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]};
+const say=t=>{const m=$('msg');m.textContent=t;m.classList.remove('in');void m.offsetWidth;m.classList.add('in')};
+const press=(e,f)=>{e.addEventListener('click',f);e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();f()}})};
+const balls=[...document.querySelectorAll('.o')];
+let opened=false;
+press($('gift'),()=>{if(opened)return;opened=true;document.body.className='open';burst(...mid($('gift')),90);music();
+ $('gift').removeAttribute('role');$('gift').removeAttribute('tabindex');$('gift').style.cursor='default';
+ $('title').textContent=`Feliz Navidad, ${REGALO.nombre}`;say('Mira lo que hay dentro…');
+ setTimeout(()=>{balls.forEach(b=>b.setAttribute('tabindex',0));if(!balls.some(b=>b.classList.contains('seen')))say('Toca las esferas: cada una guarda un mensaje')},calm?0:2600)});
+balls.forEach((b,i)=>press(b,()=>{b.classList.add('seen');say(REGALO.esferas[i]);burst(...mid(b),18);if(balls.every(x=>x.classList.contains('seen')))$('read').hidden=false}));
+
+const full=REGALO.carta+'\n\n'+REGALO.firma;let timer;
+$('lt').textContent=`Para ${REGALO.nombre}`;
+$('read').onclick=()=>{let n=calm?full.length:0;clearInterval(timer);const step=()=>{$('shown').textContent=full.slice(0,n);$('rest').textContent=full.slice(n);if(n++>=full.length)clearInterval(timer)};step();$('letter').showModal();timer=setInterval(step,32)};
+$('txt').onclick=()=>{clearInterval(timer);$('shown').textContent=full;$('rest').textContent=''};
+$('close').onclick=()=>$('letter').close();
+$('letter').addEventListener('close',()=>{clearInterval(timer);say('Te amo. Feliz Navidad');for(let i=0;i<5;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.2+Math.random()*.4),45),i*350)});
+}
+</script>
+</body>
+</html>
