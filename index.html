@@ -124,7 +124,7 @@ Te deseo de corazón que el próximo año venga cargado de nuevas experiencias, 
 
 Y bueno, no quería dejar pasar esta Navidad sin hacerte llegar un pequeño detalle desde Perú. Espero que al descubrir esta sorpresa te saque una sonrisa, porque cada parte fue preparada con mucho cariño.
 
-¡Feliz Navidad, Clau! 🎁
+**¡Feliz Navidad, Clau!** 🎁💛
 
 Te mando un abrazo enorme hasta Argentina.`
 };
@@ -172,10 +172,11 @@ press($('gift'),()=>{if(opened)return;opened=true;document.body.className='open'
  setTimeout(()=>{balls.forEach(b=>b.setAttribute('tabindex',0));if(!balls.some(b=>b.classList.contains('seen')))say('Toca las esferas: cada una guarda un mensaje')},calm?0:2600)});
 balls.forEach((b,i)=>press(b,()=>{b.classList.add('seen');say(REGALO.esferas[i][1],REGALO.esferas[i][0]);burst(...mid(b),18);if(balls.every(x=>x.classList.contains('seen')))$('read').hidden=false}));
 
-const full=REGALO.carta+'\n\n'+REGALO.firma;let timer;
+const trozos=(REGALO.carta+'\n\n**'+REGALO.firma+'**').split('**'),full=trozos.join('');let timer; // **texto** = negrita
+const put=(id,a,z)=>{let p=0;$(id).replaceChildren(...trozos.map((s,i)=>{const e=document.createElement(i%2?'strong':'span');e.textContent=s.slice(Math.max(a-p,0),Math.max(z-p,0));p+=s.length;return e}))};
 $('lt').textContent=`Para ${REGALO.nombre} 💛`;
-$('read').onclick=()=>{let n=calm?full.length:0;clearInterval(timer);const step=()=>{$('shown').textContent=full.slice(0,n);$('rest').textContent=full.slice(n);if(n>=full.length)clearInterval(timer);n+=2};step();$('letter').showModal();$('letter').scrollTop=0;timer=setInterval(step,32)};
-$('txt').onclick=()=>{clearInterval(timer);$('shown').textContent=full;$('rest').textContent=''};
+$('read').onclick=()=>{let n=calm?full.length:0;clearInterval(timer);const step=()=>{put('shown',0,n);put('rest',n,full.length);if(n>=full.length)clearInterval(timer);n+=2};step();$('letter').showModal();$('letter').scrollTop=0;timer=setInterval(step,32)};
+$('txt').onclick=()=>{clearInterval(timer);put('shown',0,full.length);$('rest').textContent=''};
 $('close').onclick=()=>$('letter').close();
 $('letter').addEventListener('close',()=>{clearInterval(timer);say(`Feliz Navidad, ${REGALO.nombre} 💛`);for(let i=0;i<5;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.2+Math.random()*.4),45),i*350)});
 }
