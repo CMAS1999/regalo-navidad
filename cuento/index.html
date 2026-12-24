@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuestro cuento de Navidad</title>
+<meta name="claude:search" content="Cuento navideño pop-up en 3D para la pareja: un libro de papel cuyas páginas se pasan y levantan escenas con dos pingüinos enamorados. Al final hay vales de amor para raspar con el dedo. Fondo mostaza de papel de regalo, libro rojo y música de cajita. Tarjeta animada, libro desplegable.">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3b1524;--red:#c22b45;--w:min(76vw,53vh,600px);--h:calc(var(--w)*.7)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;overflow:hidden;color:var(--ink);font:600 18px/1.45 Nunito,system-ui,sans-serif;background:#f4b13f radial-gradient(circle,#fff6 0 5px,transparent 6px) 0 0/68px 68px;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle,#d9862255 0 9px,transparent 10px) 34px 34px/68px 68px,radial-gradient(circle at 50% 40%,#fff3c799,transparent 60%)}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:16px}
+#stage{position:relative;width:var(--w);height:calc(var(--h)*1.86);flex:none;perspective:calc(var(--w)*3);perspective-origin:50% 10%;touch-action:pan-y}
+#book,#scene,.leaf{transform-style:preserve-3d}
+#book{position:absolute;inset:0;transition:transform .3s;visibility:hidden}.go1 #book{visibility:visible}#book .leaf:not(.go){visibility:hidden}
+.pg{position:absolute;left:0;width:100%;height:var(--h);border-radius:10px;overflow:hidden}
+.pg::after,.leaf i::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 5px #fffaf0,inset 0 0 50px #5a1a2a30}
+#wall{top:0;border-radius:12px 12px 0 0;box-shadow:0 0 0 8px var(--red)}
+#floor,.leaf{top:var(--h);transform-origin:50% 0;transform:rotateX(62deg)}
+#floor{box-shadow:0 0 0 8px var(--red),0 40px 50px #7a3d0c88}
+.leaf{position:absolute;left:0;width:100%;height:var(--h);visibility:hidden}
+.leaf i{position:absolute;inset:0;border-radius:10px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf .bk{transform:rotateX(180deg)}
+.leaf.go{visibility:visible;animation:turn 1s cubic-bezier(.5,0,.3,1) forwards}
+.leaf.rev{animation-direction:reverse}
+/* capas de papel que se levantan */
+.ly{position:absolute;left:0;bottom:calc(100% - var(--h));width:100%;height:var(--h);overflow:visible;pointer-events:none;transform-origin:50% 100%;transform:translate3d(0,calc(var(--h)*var(--t)*.469 - 5px),calc(var(--h)*var(--t)*.88)) rotateX(-116deg);opacity:0;transition:transform .5s ease-in,opacity .12s .42s}
+.on .ly{opacity:1;transform:translate3d(0,calc(var(--h)*var(--t)*.469 - 5px),calc(var(--h)*var(--t)*.88)) rotateX(0);transition:transform 1.1s cubic-bezier(.3,1.7,.5,1) var(--d),opacity .1s var(--d)}
+.bob,.wing,.tw,.spin,.beat,.sled,.fall,.fly{transform-box:fill-box}
+.cut{stroke:#fffaf0;stroke-width:4;stroke-linejoin:round;paint-order:stroke}
+.bob{animation:bob 1.6s infinite ease-in-out;transform-origin:50% 100%}.bob.b{animation-delay:-.8s}
+.wing{animation:wing .8s infinite alternate;transform-origin:80% 0}
+.tw{animation:tw 1.4s infinite}
+.spin{animation:spin 26s linear infinite;transform-origin:50% 50%}
+.beat{animation:beat 1.2s infinite;transform-origin:50% 50%}
+.sled{animation:sled 3s infinite ease-in-out}
+.fall{animation:fall 5s linear infinite}
+.fly{animation:fly 3.4s ease-in infinite}
+/* portada */
+#cover{position:absolute;z-index:5;inset:0 0 calc(var(--h)*.24);border:0;border-radius:10px 10px 14px 14px;padding:0;cursor:pointer;color:#fff3d9;font:inherit;transform-origin:50% 0;background:linear-gradient(#8c1a31 0 5%,#d63a54 5% 7%,var(--red) 7%);box-shadow:0 10px 0 #fff5e2,0 17px 0 #8c1a31,0 40px 50px #7a3d0c99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%}
+#cover::before{content:'';position:absolute;inset:9% 4% 4%;border:3px solid #f7c764;border-radius:12px;box-shadow:inset 0 0 0 5px var(--red),inset 0 0 0 6px #f7c764}
+#cover svg{width:46%;overflow:visible;animation:bob 2.2s infinite ease-in-out}
+#cover b{font:800 clamp(30px,calc(var(--w)*.105),58px)/1.02 Grandstander,'Trebuchet MS',sans-serif;max-width:82%;text-wrap:balance}
+#cover.open{animation:cover 1.2s ease-in forwards;pointer-events:none}
+#foot{width:100%;max-width:600px;min-height:158px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;text-align:center}
+#txt{margin:0;flex:1;display:grid;place-items:center;font:600 clamp(20px,3vw,25px)/1.28 Grandstander,'Trebuchet MS',sans-serif;text-wrap:balance}
+#txt.in{animation:rise .7s}
+nav{display:flex;gap:12px;align-items:center}
+button.b{min-height:48px;padding:0 24px;border:0;border-radius:14px;font:800 17px Nunito,system-ui,sans-serif;color:#fff;background:var(--red);box-shadow:0 5px 0 #7f1429;cursor:pointer}
+button.b:hover{filter:brightness(1.08)}button.b:active{transform:translateY(4px);box-shadow:0 1px 0 #7f1429}
+button.b.sub{background:#fffaf0;color:var(--ink);box-shadow:0 5px 0 #c07a1d}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+#snd{padding:0;width:48px;display:grid;place-items:center}
+#snd.off path+path{display:none}
+/* vales */
+dialog{border:0;margin:auto;padding:24px 20px;width:min(460px,calc(100% - 28px));max-height:94%;overflow:auto;border-radius:18px;background:#fffaf0;color:var(--ink);box-shadow:0 30px 70px #3b152499;text-align:center}
+dialog::backdrop{background:#7f1429cc}
+dialog[open]{animation:rise .6s}
+dialog h2{margin:0;font:800 32px/1.1 Grandstander,'Trebuchet MS',sans-serif;color:var(--red)}
+dialog p{margin:8px 0 14px}
+.v{position:relative;height:98px;margin-bottom:12px;color:#fff;background:var(--c);display:grid;place-items:center;padding:8px 30px;font:800 19px/1.2 Grandstander,'Trebuchet MS',sans-serif;-webkit-mask:radial-gradient(circle at 0 50%,#0000 12px,#000 13px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 12px,#000 13px) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,#0000 12px,#000 13px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 12px,#000 13px) 100% 0/51% 100% no-repeat}
+.v canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s}
+.v.done canvas{opacity:0;pointer-events:none}
+.v.done{animation:beat .6s}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@keyframes turn{from{transform:rotateX(62deg)}to{transform:rotateX(180deg)}}
+@keyframes cover{70%{opacity:1}to{transform:rotateX(150deg);opacity:0;visibility:hidden}}
+@keyframes bob{50%{transform:translateY(-5px) rotate(2.500deg)}}
+@keyframes wing{to{transform:rotate(38deg)}}
+@keyframes tw{50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes beat{30%{transform:scale(1.1)}}
+@keyframes sled{0%,100%{transform:translate(-12px,-7px)}50%{transform:translate(14px,8px)}}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(220px)}}
+@keyframes fly{from{transform:translateY(30px) scale(.4);opacity:0}30%{opacity:1}to{transform:translateY(-90px) scale(1.1);opacity:0}}
+@keyframes rise{from{transform:translateY(22px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#cover.open{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div id="stage"><div id="book">
+<div class="pg" id="wall"></div><div class="pg" id="floor"></div>
+<div id="scene"></div>
+<div class="leaf" id="leaf"><i class="fr"></i><i class="bk"></i></div>
+</div>
+<button id="cover" aria-label="Abrir el cuento"></button></div>
+<div id="foot"><p id="txt" aria-live="polite">Toca el libro para abrirlo</p>
+<nav id="nav" hidden aria-label="Páginas"><button class="b sub" id="prev">Atrás</button><button class="b" id="next">Pasar página</button><button class="b sub" id="snd" aria-label="Silenciar música"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q3 3 0 6M19 6q5 6 0 12"/></svg></button></nav></div>
+</main>
+<dialog id="gift" aria-labelledby="gt"><h2 id="gt"></h2><p>Raspa cada vale con el dedo para descubrirlo</p><div id="vs"></div><div class="row"><button class="b sub" id="all">Descubrir todos</button><button class="b" id="close">Volver al cuento</button></div></dialog>
+<script>
+// ====== CAMBIA AQUÍ LOS TEXTOS ======
+const REGALO = {
+  nombre: 'mi amor',
+  paginas: [
+    'Había una vez un pingüino que pensaba que el invierno era demasiado frío.',
+    'Hasta que un día apareciste tú, y salió el sol.',
+    'Juntos decoraron el arbolito más torcido y más bonito del mundo.',
+    'Se rieron tanto en el trineo que hasta la nieve quiso jugar.',
+    'Y descubrieron que el mejor regalo era tenerse. Feliz Navidad, te amo.'
+  ],
+  vales: ['Vale por un desayuno en la cama', 'Vale por una noche de pelis: tú eliges', 'Vale por cien besos, sin fecha de caducidad']
+};
+// ====================================
+{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,calm?0:t));
+// Pingüino: x, y de los pies, escala, color de bufanda, dirección
+const P=(x,y,s,k,f=1,hat='')=>`<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><ellipse cy="1" rx="24" ry="5" fill="#3b152430"/><g class="bob ${f<0?'b':''}"><path class="cut" fill="#26364f" d="M0-74C22-74 25-52 25-34 25-10 18 0 0 0S-25-10-25-34C-25-52-22-74 0-74z"/><path class="wing" fill="#1a273b" d="M-19-42Q-38-28-33-12-22-18-17-30z"/><path fill="#fff" d="M4-62C18-66 21-52 19-42 23-20 16-4 3-4S-15-20-11-42C-14-58-4-64 4-62z"/><ellipse cx="-9" cy="0" rx="9" ry="4" fill="#ff9a2e"/><ellipse cx="11" cy="0" rx="9" ry="4" fill="#ff9a2e"/><circle cx="0" cy="-54" r="3" fill="#26364f"/><circle cx="13" cy="-54" r="3" fill="#26364f"/><circle cx="-5" cy="-47" r="4" fill="#ffb3b8"/><path fill="#ff9a2e" d="M3-51L17-48 4-44z"/><path fill="${k}" d="M-23-42Q0-30 23-42V-33Q0-22-23-33zM-16-32L-6-29-9-12-19-15z"/>${hat?`<path fill="${hat}" d="M-19-66Q-14-90 4-90 19-88 19-66z"/><path fill="#fff" d="M-22-70H22V-62H-22z"/><circle cx="4" cy="-91" r="6" fill="#fff"/>`:''}</g></g>`;
+const R='#e23c55',T='#18a39b';
+const L=(t,d,c)=>`<svg class="ly" style="--t:${t};--d:${d}s" viewBox="0 0 300 210" aria-hidden="true">${c}</svg>`;
+const fl=n=>Array.from({length:n},(_,i)=>`<circle class="fall" cx="${(i*47)%290+5}" cy="0" r="${2+i%3}" fill="#fff" style="animation-delay:${-i*.61}s"/>`).join('');
+const H='M0 12C-26-6-17-26-6-21-2-19 0-15 0-13 0-15 2-19 6-21 17-26 26-6 0 12z';
+const hts=(xs,y)=>xs.map((x,i)=>`<g transform="translate(${x} ${y})"><path class="fly" fill="${i%2?'#ffd166':'#ff6f86'}" d="${H}" style="animation-delay:${-i*.7}s"/></g>`).join('');
+const pine=(x,y,s,c)=>`<path class="cut" transform="translate(${x} ${y}) scale(${s})" fill="${c}" d="M0-90L22-56H12L32-28H18L40 0H-40L-18-28H-32L-12-56H-22z"/>`;
+const S=[
+ {w:'linear-gradient(#5b86b8,#b9d3e6)',f:'#e8f3f7',l:L(.12,.1,'<path class="cut" fill="#8fb7d3" d="M0 210V120L46 66 84 128 128 88 172 210z"/><path class="cut" fill="#a9cbe0" d="M150 210L200 82 236 130 266 100 300 150V210z"/><path fill="#fff" d="M46 66l-18 21 12-3 8 8 10-10zM200 82l-13 34 12-7 9 9 11-12z"/>')+L(.42,.3,'<path class="cut" fill="#d3e8f1" d="M0 210V176Q60 150 120 180T300 168V210z"/>'+fl(16))+L(.62,.5,P(150,206,1.15,R))},
+ {w:'linear-gradient(#ff9f7a,#ffe0a3)',f:'#fff1dc',l:L(.08,.1,'<g class="spin"><path fill="#ffd34f" d="'+Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,q=(r,b)=>`${(150+r*Math.cos(b)).toFixed(1)} ${(100+r*Math.sin(b)).toFixed(1)}`;return`M${q(56,a-.16)}L${q(88,a)} ${q(56,a+.16)}z`}).join('')+'"/><circle class="cut" cx="150" cy="100" r="52" fill="#ffc22e"/></g>')+L(.3,.25,'<path class="cut" fill="#ffc3a6" d="M0 210V164Q70 120 140 172T300 146V210z"/>')+L(.62,.45,P(104,206,1.1,R)+P(196,206,1.1,T,-1)+hts([134,150,168],110))},
+ {w:'linear-gradient(#173a5e,#3f7c94)',f:'#dcecf0',l:L(.1,.1,Array.from({length:18},(_,i)=>`<circle class="tw" cx="${(i*67)%284+8}" cy="${(i*31)%100+12}" r="${1.5+i%3*.7}" fill="#fff3c4" style="animation-delay:${-i*.3}s"/>`).join('')+pine(36,210,1.2,'#2b7f78')+pine(264,210,1.35,'#2b7f78'))+L(.38,.3,'<g transform="rotate(6 150 210)"><path fill="#7a4326" d="M141 190h18v20h-18z"/><path class="cut" fill="#2c9d63" d="M150 34L182 84H168L202 134H184L218 192H82L116 134H98L132 84H118z"/>'+[[150,72],[136,104],[164,112],[126,146],[152,140],[178,152],[108,180],[142,176],[172,180],[196,182]].map(([x,y],i)=>`<circle class="tw" cx="${x}" cy="${y}" r="5.500" fill="${['#ffd34f','#ff6f86','#8fe8ff'][i%3]}" style="animation-delay:${-i*.35}s"/>`).join('')+'<path class="cut" fill="#ffd34f" d="M150 12l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/></g>')+L(.7,.5,P(62,206,1.05,R)+P(240,206,1.05,T,-1,R))},
+ {w:'linear-gradient(#43b5b0,#c9efe2)',f:'#f2fbf8',l:L(.1,.1,'<path class="cut" fill="#7fd0c4" d="M0 210V96Q80 60 150 130T300 150V210z"/>'+pine(38,120,.6,'#1f8a72')+pine(84,122,.45,'#1f8a72')+pine(262,160,.6,'#1f8a72'))+L(.4,.3,'<path class="cut" fill="#fff" d="M0 210V120Q90 120 160 168T300 200V210z"/>'+fl(18))+L(.6,.5,'<g transform="translate(0 -20) rotate(11 150 190)"><g class="sled">'+P(122,184,.95,R)+P(178,184,.95,T,1,R)+'<path class="cut" fill="#c22b45" d="M82 180H214V191H82z"/><path d="M78 203H214Q236 203 232 182M104 191V203M192 191V203" fill="none" stroke="#7a4326" stroke-width="5" stroke-linecap="round"/></g></g>')},
+ {w:'linear-gradient(#a81f45,#ff8a84)',f:'#ffe3dc',l:L(.12,.1,'<g transform="translate(150 118) scale(4.300)"><path class="beat" fill="#ff5570" stroke="#fffaf0" stroke-width="1.500" d="'+H+'"/></g>')+L(.4,.3,hts([40,84,216,262],150)+'<path class="cut" fill="#ffc6bf" d="M0 210V184Q75 160 150 184T300 180V210z"/>')+L(.68,.5,P(112,206,1.2,R)+P(188,206,1.2,T,-1,R)+'<g><path class="cut" fill="#ffd34f" d="M134 184h32v24h-32z"/><path fill="#e23c55" d="M147 184h6v24h-6zM150 184q-18-14-14-2zM150 184q18-14 14-2z"/></g>')}
+];
+$('cover').innerHTML=`<svg viewBox="0 0 150 100" aria-hidden="true">${P(47,98,1,'#ffd34f')}${P(103,98,1,T,-1,'#ffd34f')}</svg><b>Nuestro cuento de Navidad</b>`;
+let i=0,busy=true;
+const paint=(e,b)=>e.style.background=b;
+const pop=async()=>{$('scene').innerHTML=S[i].l;void $('scene').offsetWidth;$('scene').classList.add('on')};
+const text=()=>{const t=$('txt');t.textContent=REGALO.paginas[i];t.classList.remove('in');void t.offsetWidth;t.classList.add('in');$('prev').disabled=!i;$('prev').style.opacity=i?1:.45;$('next').textContent=i<4?'Pasar página':'Abrir los vales'};
+const go=async d=>{if(busy)return;if(d>0&&i===4)return gifts();if(i+d<0)return;busy=true;const o=S[i],s=S[i+=d],lf=$('leaf');
+ $('scene').classList.remove('on');await wait(560);
+ paint(lf.children[0],d>0?o.f:s.f);paint(lf.children[1],d>0?s.w:o.w);if(d>0)paint($('floor'),s.f);else paint($('wall'),s.w);
+ lf.className='leaf';void lf.offsetWidth;lf.className='leaf go'+(d<0?' rev':'');text();await wait(1000);
+ paint($('wall'),s.w);paint($('floor'),s.f);lf.className='leaf';pop();await wait(700);busy=false};
+paint($('wall'),S[0].w);paint($('floor'),S[0].f);
+$('cover').onclick=async()=>{$('cover').classList.add('open');$('stage').classList.add('go1');music();await wait(800);$('nav').hidden=false;text();pop();await wait(700);$('cover').hidden=true;busy=false;$('next').focus({preventScroll:true,focusVisible:false})};
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+addEventListener('keydown',e=>{if($('gift').open)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+let sx=null;$('stage').addEventListener('pointerdown',e=>sx=e.clientX);addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>45)go(e.clientX<sx?1:-1);sx=null});
+if(!calm)addEventListener('pointermove',e=>{$('book').style.transform=`rotateY(${(e.clientX/innerWidth-.5)*16}deg) rotateX(${(.5-e.clientY/innerHeight)*7}deg)`});
+
+// Vales para raspar
+$('gt').textContent=`Para ti, ${REGALO.nombre}`;
+$('vs').innerHTML=REGALO.vales.map((_,k)=>`<div class="v" style="--c:${['#c22b45','#0f7f79','#a8540f'][k]}"><span></span><canvas width="420" height="98" aria-hidden="true"></canvas></div>`).join('');
+const vs=[...document.querySelectorAll('.v')];
+vs.forEach((v,k)=>{v.firstChild.textContent=REGALO.vales[k];const cv=v.lastChild,c=cv.getContext('2d'),g=c.createLinearGradient(0,0,420,98);g.addColorStop(0,'#e9b44c');g.addColorStop(.5,'#ffe7a6');g.addColorStop(1,'#d99a34');c.fillStyle=g;c.fillRect(0,0,420,98);c.fillStyle='#7a4310';c.font='700 22px Trebuchet MS,sans-serif';c.textAlign='center';c.fillText('Raspa aquí',210,56);
+ c.globalCompositeOperation='destination-out';c.lineWidth=36;c.lineCap='round';let p=null;const hit=new Set();
+ const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.x)/r.width*420,(e.clientY-r.y)/r.height*98]};
+ const rub=e=>{const q=at(e);c.beginPath();c.moveTo(...(p||q));c.lineTo(q[0]+.1,q[1]);c.stroke();p=q;hit.add(Math.floor(q[0]/30)+'-'+Math.floor(q[1]/33));if(hit.size>15)v.classList.add('done')};
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);p=null;rub(e)};cv.onpointermove=e=>{if(p)rub(e)};cv.onpointerup=cv.onpointercancel=()=>p=null});
+const gifts=()=>$('gift').showModal();
+$('all').onclick=()=>vs.forEach(v=>v.classList.add('done'));
+$('close').onclick=()=>$('gift').close();
+
+// Cajita de música: "Deck the Halls" (tradicional, dominio público)
+const A=[[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1]],E=[[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2]];
+const song=[...A,...E,...A,...E,[62,1.5],[64,.5],[65,1],[62,1],[64,1.5],[65,.5],[67,1],[62,1],[64,.5],[66,.5],[67,1],[69,.5],[71,.5],[72,1],[71,1],[69,1],[67,2],...A,[69,.5],[69,.5],[69,.5],[69,.5],[67,1.5],[65,.5],[64,1],[62,1],[60,2]];
+let ac,out,on=true;
+const tone=(m,v,d)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)};
+function music(){try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.45;out.connect(ac.destination);let n=0;const nx=()=>{const[m,b]=song[n++%song.length];if(on&&!document.hidden){tone(m+12,.2,1.5);tone(m+24,.05,.8);if(b>=1.5)tone(m-12,.1,2)}setTimeout(nx,b*400)};nx()}catch(e){}}
+$('snd').onclick=()=>{on=!on;if(out)out.gain.value=on?.45:0;$('snd').classList.toggle('off',!on);$('snd').setAttribute('aria-label',on?'Silenciar música':'Activar música')};
+}
+</script>
+</body>
+</html>
