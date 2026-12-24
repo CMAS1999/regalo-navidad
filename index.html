@@ -45,7 +45,7 @@ button:hover{background:#c5172f}
 dialog{border:0;padding:34px 28px 26px;width:min(520px,calc(100% - 32px));max-height:86%;overflow:auto;background:#fff8f0;color:#3f0a1a;border-radius:6px;box-shadow:0 24px 60px #1a020a99}
 dialog[open]{animation:letter .8s cubic-bezier(.2,1.2,.4,1)}
 dialog::backdrop{background:#2c0514b8}
-dialog h2{font:400 34px/1.1 'Berkshire Swash',Georgia,serif;color:#b3142d;margin:0 0 14px}
+dialog h2{outline:0;font:400 34px/1.1 'Berkshire Swash',Georgia,serif;color:#b3142d;margin:0 0 14px}
 #txt{white-space:pre-line;margin:0 0 20px}
 #rest{visibility:hidden}
 @keyframes wig{0%,60%,100%{transform:none}66%{transform:rotate(-4deg) translateY(-8px)}74%{transform:rotate(4deg) translateY(-12px)}82%{transform:rotate(-3deg)}90%{transform:rotate(2deg)}}
@@ -96,12 +96,12 @@ dialog h2{font:400 34px/1.1 'Berkshire Swash',Georgia,serif;color:#b3142d;margin
 </svg>
 <div id="foot"><p id="msg" aria-live="polite">Toca la caja para abrirla</p><button id="read" hidden>Leer tu carta</button></div>
 </main>
-<dialog id="letter" aria-labelledby="lt"><h2 id="lt"></h2><p id="txt"><span id="shown"></span><span id="rest"></span></p><button id="close">Guardar en mi corazón</button></dialog>
+<dialog id="letter" aria-labelledby="lt"><h2 id="lt" tabindex="-1" autofocus></h2><p id="txt"><span id="shown"></span><span id="rest"></span></p><button id="close">Guardar en mi corazón</button></dialog>
 <script>
 // ====== CAMBIA AQUÍ LOS TEXTOS ======
 const REGALO = {
   nombre: 'Clau',         // su nombre o apodo
-  firma: 'Con mucho cariño', // tu nombre, si quieres
+  firma: 'Christian', // tu nombre, si quieres
   esferas: [
     ['Un pequeño agradecimiento', 'Gracias por todas las conversaciones, las risas y los momentos que compartimos durante este año. 💛'],
     ['📖 El diccionario oficial de Clau', 'NADOTA, MENSO MOISES, NOPIS, Ummm dijo la vaca, veremos dijo el ciego… JAJAJA. Definitivamente es un idioma propio. Lo complicado sería explicárselo a alguien más. 😂'],
@@ -110,11 +110,23 @@ const REGALO = {
     ['🍰 El consultorio gastronómico', 'Starbucks, Frutix, tiramisú, postrecitos y recomendaciones culinarias. Tenemos toda una lista de antojitos pendientes. Si algún día abrimos un restaurante, ya sabemos quién será la encargada de elegir el menú. JAJAJA'],
     ['💛 Un abrazo desde Perú', 'Esta Navidad nos encuentra en países diferentes, pero no quería dejar pasar la oportunidad de hacerte llegar un pequeño detalle desde aquí. Espero que estés disfrutando muchísimo estos días en Argentina y que tengas una Navidad llena de momentos bonitos, sonrisas y mucho cariño.']
   ],
-  carta: `Clau, quería regalarte algo hecho con cariño, aunque sea a la distancia.
+  carta: `¡Feliz Navidad, Clau! 🎄✨
 
-Gracias por un año lleno de risas, chismecitos y palabras que solo nosotros entendemos. Ojalá esta Navidad te encuentre feliz, con gente que te quiere y con un postrecito cerca.
+Quizás no sea el típico regalo que viene envuelto en papel y con un lazo, pero quería dedicar un ratito de mi tiempo para crear algo especial para ti.
 
-Te mando un abrazo enorme desde Perú. ¡Feliz Navidad! 💛`
+Quería aprovechar esta fecha para agradecerte por todos los momentos que hemos compartido durante este año: las conversaciones, los chismecitos, las risas, las recomendaciones, las ocurrencias y hasta esos comentarios que a veces no tienen ningún sentido, pero que terminan sacándonos una sonrisa.
+
+También por todas esas pequeñas cosas que se van acumulando sin darnos cuenta y que, con el tiempo, terminan convirtiéndose en recuerdos bonitos.
+
+Espero que estés pasando una Navidad muy bonita en Argentina, que disfrutes mucho estos días, que puedas compartir momentos especiales con las personas que quieres y que nunca te falten motivos para sonreír.
+
+Te deseo de corazón que el próximo año venga cargado de nuevas experiencias, viajes, sueños cumplidos, muchísimas alegrías y, por supuesto, muchos postrecitos ricos por descubrir. JAJAJA.
+
+Y bueno, no quería dejar pasar esta Navidad sin hacerte llegar un pequeño detalle desde Perú. Espero que al descubrir esta sorpresa te saque una sonrisa, porque cada parte fue preparada con mucho cariño.
+
+¡Feliz Navidad, Clau! 🎁
+
+Te mando un abrazo enorme hasta Argentina.`
 };
 // ====================================
 {
@@ -161,8 +173,8 @@ press($('gift'),()=>{if(opened)return;opened=true;document.body.className='open'
 balls.forEach((b,i)=>press(b,()=>{b.classList.add('seen');say(REGALO.esferas[i][1],REGALO.esferas[i][0]);burst(...mid(b),18);if(balls.every(x=>x.classList.contains('seen')))$('read').hidden=false}));
 
 const full=REGALO.carta+'\n\n'+REGALO.firma;let timer;
-$('lt').textContent=`Para ${REGALO.nombre}`;
-$('read').onclick=()=>{let n=calm?full.length:0;clearInterval(timer);const step=()=>{$('shown').textContent=full.slice(0,n);$('rest').textContent=full.slice(n);if(n++>=full.length)clearInterval(timer)};step();$('letter').showModal();timer=setInterval(step,32)};
+$('lt').textContent=`Para ${REGALO.nombre} 💛`;
+$('read').onclick=()=>{let n=calm?full.length:0;clearInterval(timer);const step=()=>{$('shown').textContent=full.slice(0,n);$('rest').textContent=full.slice(n);if(n>=full.length)clearInterval(timer);n+=2};step();$('letter').showModal();$('letter').scrollTop=0;timer=setInterval(step,32)};
 $('txt').onclick=()=>{clearInterval(timer);$('shown').textContent=full;$('rest').textContent=''};
 $('close').onclick=()=>$('letter').close();
 $('letter').addEventListener('close',()=>{clearInterval(timer);say(`Feliz Navidad, ${REGALO.nombre} 💛`);for(let i=0;i<5;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.2+Math.random()*.4),45),i*350)});
