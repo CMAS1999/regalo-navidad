@@ -20,6 +20,7 @@ h1{font:400 clamp(32px,6.5vw,52px)/1.05 'Berkshire Swash',Georgia,serif;margin:0
 #msg{margin:0;padding:12px 20px 14px;border-radius:18px;background:#fffaf5;box-shadow:0 8px 26px #3a081740;font-weight:700;font-size:16px;line-height:1.4;text-wrap:pretty}
 #msg b{display:block;font:400 25px/1.15 'Berkshire Swash',Georgia,serif;color:#b3142d;margin-bottom:5px}
 @media(max-height:760px) and (min-width:700px){#foot{min-height:172px}}
+@media(max-width:480px){#msg{font-size:15px;padding:10px 16px 12px}#msg b{font-size:22px}}
 #msg.in{animation:pop .5s}
 button{font:700 17px Nunito,system-ui,sans-serif;min-height:46px;padding:0 24px;border:0;border-radius:99px;background:var(--red);color:#fff;cursor:pointer}
 button:hover{background:#c5172f}
@@ -103,10 +104,11 @@ const REGALO = {
   firma: 'Con mucho cariño', // tu nombre, si quieres
   esferas: [
     ['Un pequeño agradecimiento', 'Gracias por todas las conversaciones, las risas y los momentos que compartimos durante este año. 💛'],
-    ['Nuestros chismecitos', 'Por todos esos chismecitos, las conversaciones interminables y los temas que empiezan de una manera y terminan en cualquier otra. JAJAJA 😂'],
-    ['Las ocurrencias del año', 'NADOTA, NTA, NOPIS, te conozco mosco... Definitivamente tenemos un diccionario bastante particular. JAJAJA'],
-    ['Un deseo para ti', 'Que nunca te falten motivos para sonreír, nuevos lugares por conocer, postrecitos por probar y muchísimas cosas bonitas por vivir. ✨'],
-    ['Un abrazo desde Perú', 'Aunque esta Navidad nos encuentre en lugares diferentes, quería hacerte llegar un pequeño detalle y un abrazo enorme desde aquí. 💛']
+    ['📖 El diccionario oficial de Clau', 'NADOTA, MENSO MOISES, NOPIS, Ummm dijo la vaca, veremos dijo el ciego… JAJAJA. Definitivamente es un idioma propio. Lo complicado sería explicárselo a alguien más. 😂'],
+    ['🍿 Netflix by Clau', 'La encargada oficial de recomendar K-dramas, películas y series. Gracias a ti, mi lista de pendientes nunca termina. Siempre hay algo nuevo que ver y alguna recomendación que tengo que poner en espera. JAJAJA'],
+    ['🤡 Los chistes mensos de Christian', 'Algunos funcionan, otros dan un poquito de vergüenza ajena y otros deberían quedarse en borradores. Pero bueno, ¡la intención es lo que cuenta! JAJAJA'],
+    ['🍰 El consultorio gastronómico', 'Starbucks, Frutix, tiramisú, postrecitos y recomendaciones culinarias. Tenemos toda una lista de antojitos pendientes. Si algún día abrimos un restaurante, ya sabemos quién será la encargada de elegir el menú. JAJAJA'],
+    ['💛 Un abrazo desde Perú', 'Esta Navidad nos encuentra en países diferentes, pero no quería dejar pasar la oportunidad de hacerte llegar un pequeño detalle desde aquí. Espero que estés disfrutando muchísimo estos días en Argentina y que tengas una Navidad llena de momentos bonitos, sonrisas y mucho cariño.']
   ],
   carta: `Clau, quería regalarte algo hecho con cariño, aunque sea a la distancia.
 
@@ -118,8 +120,8 @@ Te mando un abrazo enorme desde Perú. ¡Feliz Navidad! 💛`
 {
 const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cols=['#ff5d73','#ffd27a','#8fe3ff','#ffffff','#ff9ecb'];
-$('lights').innerHTML=[[172,150],[200,165],[230,178],[150,186],[140,250],[172,262],[232,250],[262,280],[204,284],[118,290],[106,374],[140,350],[178,378],[238,348],[250,386],[296,376],[200,336]].map(([x,y],i)=>`<circle class="l" cx="${x}" cy="${y}" r="5" fill="${cols[i%5]}" style="animation-delay:${-i*.37}s"/>`).join('');
-$('orn').innerHTML=[[206,112],[158,212],[250,212],[122,310],[270,310]].map(([x,y],i)=>`<g class="o" role="button" tabindex="-1" aria-label="Esfera ${i+1}" style="animation-delay:${-i*.6}s"><circle cx="${x}" cy="${y+16}" r="25" fill="transparent"/><rect x="${x-4}" y="${y-3}" width="8" height="8" fill="#ffe3b0"/><circle class="ball" cx="${x}" cy="${y+18}" r="16" fill="#e0243f"/><circle cx="${x-5}" cy="${y+12}" r="4" fill="#fff" opacity=".75"/></g>`).join('');
+$('lights').innerHTML=[[172,150],[200,165],[230,178],[150,186],[140,250],[172,262],[232,250],[262,280],[204,284],[118,290],[106,374],[140,350],[178,378],[238,348],[250,386],[296,376],[212,388]].map(([x,y],i)=>`<circle class="l" cx="${x}" cy="${y}" r="5" fill="${cols[i%5]}" style="animation-delay:${-i*.37}s"/>`).join('');
+$('orn').innerHTML=[[206,112],[158,212],[250,212],[122,310],[196,322],[270,310]].map(([x,y],i)=>`<g class="o" role="button" tabindex="-1" aria-label="Esfera ${i+1}" style="animation-delay:${-i*.6}s"><circle cx="${x}" cy="${y+16}" r="25" fill="transparent"/><rect x="${x-4}" y="${y-3}" width="8" height="8" fill="#ffe3b0"/><circle class="ball" cx="${x}" cy="${y+18}" r="16" fill="#e0243f"/><circle cx="${x-5}" cy="${y+12}" r="4" fill="#fff" opacity=".75"/></g>`).join('');
 
 // Nieve y corazones
 const cv=$('fx'),c=cv.getContext('2d');let W,H,hearts=[];
@@ -149,7 +151,10 @@ const say=(t,h)=>{const m=$('msg');m.textContent=t;if(h){const b=document.create
 const press=(e,f)=>{e.addEventListener('click',f);e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();f()}})};
 const balls=[...document.querySelectorAll('.o')];
 let opened=false;
-press($('gift'),()=>{if(opened)return;opened=true;document.body.className='open';burst(...mid($('gift')),90);music();
+// Reserva el alto del mensaje más largo para que el árbol no salte al cambiar de esfera
+const fit=()=>{const m=$('msg'),old=[...m.childNodes],r=$('read'),hid=r.hidden;let max=0;$('foot').style.minHeight=0;r.hidden=false;for(const[h,t]of REGALO.esferas){const b=document.createElement('b');b.textContent=h;m.replaceChildren(b,t);max=Math.max(max,$('foot').offsetHeight)}m.replaceChildren(...old);r.hidden=hid;$('foot').style.minHeight=max+'px'};
+addEventListener('resize',()=>{if(opened)fit()});
+press($('gift'),()=>{if(opened)return;opened=true;document.body.className='open';burst(...mid($('gift')),90);fit();music();
  $('gift').removeAttribute('role');$('gift').removeAttribute('tabindex');$('gift').style.cursor='default';
  $('title').textContent=`Feliz Navidad, ${REGALO.nombre}`;say('Mira lo que hay dentro…');
  setTimeout(()=>{balls.forEach(b=>b.setAttribute('tabindex',0));if(!balls.some(b=>b.classList.contains('seen')))say('Toca las esferas: cada una guarda un mensaje')},calm?0:2600)});
