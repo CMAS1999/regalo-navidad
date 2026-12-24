@@ -154,8 +154,12 @@ const A=[[67,1.5],[69,.5],[67,1],[64,3]],B=[[69,2],[69,1],[72,1.5],[71,.5],[69,1
 const song=[...A,...A,[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],...B,...B,[74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1],[67,1],[64,1],[67,1.5],[65,.5],[62,1],[60,6]];
 let ac,out,on=true;
 const tone=(m,v,d)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)};
-const music=()=>{try{ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);$('snd').hidden=false;let i=0;
- const next=()=>{const[m,b]=song[i++%song.length];if(on&&!document.hidden){tone(m+12,.22,2.2);tone(m+24,.06,1);if(b>=2)tone(m-12,.12,2.6)}setTimeout(next,b*560)};next()}catch(e){}};
+// iPhone: permite que suene aunque esté en modo silencio y reactiva el audio si Safari lo pausa
+const iosAudio=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback';else if(/iP(hone|ad|od)/.test(navigator.userAgent)){const n=8000,v=new DataView(new ArrayBuffer(44+n)),s=(o,t)=>[...t].forEach((x,i)=>v.setUint8(o+i,x.charCodeAt(0)));s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);const a=new Audio(URL.createObjectURL(new Blob([v],{type:'audio/wav'})));a.loop=true;a.play().catch(()=>{})}}catch(e){}};
+const wake=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{})};
+['touchend','click','keydown'].forEach(e=>addEventListener(e,wake));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+const music=()=>{try{iosAudio();ac=new(window.AudioContext||window.webkitAudioContext)();wake();out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);$('snd').hidden=false;let i=0;
+ const next=()=>{if(ac.state!=='running'){setTimeout(next,200);return}const[m,b]=song[i++%song.length];if(on&&!document.hidden){tone(m+12,.22,2.2);tone(m+24,.06,1);if(b>=2)tone(m-12,.12,2.6)}setTimeout(next,b*560)};next()}catch(e){}};
 $('snd').onclick=()=>{on=!on;out.gain.value=on?.5:0;$('snd').classList.toggle('off',!on);$('snd').setAttribute('aria-label',on?'Silenciar música':'Activar música')};
 
 const mid=e=>{const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]};
