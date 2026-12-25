@@ -41,7 +41,8 @@ button:hover{background:#c5172f}
 .o{cursor:pointer;transform-origin:50% 0}
 .open .o{animation:sway 3s infinite ease-in-out}
 .o.seen .ball{fill:var(--gold)}
-.o:hover .ball{stroke:#fff;stroke-width:3}
+.o,.o:focus,.o:focus-visible{outline:none}
+.o:hover .ball,.o:focus-visible .ball{stroke:#fff;stroke-width:3}
 dialog{border:0;padding:34px 28px 26px;width:min(520px,calc(100% - 32px));max-height:86%;overflow:auto;background:#fff8f0;color:#3f0a1a;border-radius:6px;box-shadow:0 24px 60px #1a020a99}
 dialog[open]{animation:letter .8s cubic-bezier(.2,1.2,.4,1)}
 dialog::backdrop{background:#2c0514b8}
@@ -107,7 +108,7 @@ const REGALO = {
     ['📖 El diccionario oficial de Clau', 'NADOTA, MENSO MOISES, NOPIS, Ummm dijo la vaca, veremos dijo el ciego… JAJAJA. Definitivamente es un idioma propio. Lo complicado sería explicárselo a alguien más. 😂'],
     ['🍿 Netflix by Clau', 'La encargada oficial de recomendar K-dramas, películas y series. Gracias a ti, mi lista de pendientes nunca termina. Siempre hay algo nuevo que ver y alguna recomendación que tengo que poner en espera. JAJAJA'],
     ['🤡 Los chistes mensos de Christian', 'Algunos funcionan, otros dan un poquito de vergüenza ajena y otros deberían quedarse en borradores. Pero bueno, ¡la intención es lo que cuenta! JAJAJA'],
-    ['🍰 El consultorio gastronómico', 'Starbucks, Frutix, tiramisú, postrecitos y recomendaciones culinarias. Tenemos toda una lista de antojitos pendientes. Si algún día abrimos un restaurante, ya sabemos quién será la encargada de elegir el menú. JAJAJA'],
+    ['🍰 El consultorio gastronómico', 'Starbucks, Frutix, tiramisú, postrecitos y recomendaciones culinarias. Toda una lista de antojitos. Si algún día abrimos un restaurante, ya sabemos quién será la encargada de elegir el menú. JAJAJA'],
     ['🤍 Un abrazo desde Perú', 'Esta Navidad nos encuentra en países diferentes, pero no quería dejar pasar la oportunidad de hacerte llegar un pequeño detalle desde aquí. Espero que estés disfrutando muchísimo estos días en Argentina y que tengas una Navidad llena de momentos bonitos, sonrisas y mucho cariño.']
   ],
   carta: `¡Feliz Navidad, Clau! 🎄✨
